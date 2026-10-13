@@ -53,7 +53,7 @@ class Fight_Section(SportSection):
         self.skill = skill.strip()
         self.age = age
     def get_info(self) -> str:
-        return f"Секция: {self.name}\n Ответственный тренер: {self.coach}\n Цена за месяц занятий: {self.price}\n Допустимый уровень подготовки {self.skill}\n Допустимый возраст занятий спортом: {self.age}\n"
+        return f"Секция: {self.name}\n Ответственный тренер: {self.coach}\n Цена за месяц занятий: {self.price}\n Допустимый уровень подготовки: {self.skill}\n Допустимый возраст занятий спортом: {self.age}\n"
 
     def to_DB(self) -> dict: # dict == map в С++
         return {"name": self.name, "coach": self.coach, "price": self.price, "skill": self.skill, "age": self.age}
@@ -83,7 +83,7 @@ class Team_Section(SportSection):
         self.inventory = inventory
     
     def get_info(self) -> str:
-        return f"Секция: {self.name}\n Ответственный тренер: {self.coach}\n Цена за месяц занятий: {self.price}\n Количество позиций в команде {self.team_size}\n Необходимый инвентарь: {self.inventory}\n"
+        return f"Секция: {self.name}\n Ответственный тренер: {self.coach}\n Цена за месяц занятий: {self.price}\n Количество позиций в команде: {self.team_size}\n Необходимый инвентарь: {self.inventory}\n"
 
     def to_xml(self) -> ET.Element:
         elem = ET.Element("Team_Section")
@@ -154,3 +154,44 @@ class Administration:
         if root.tag != "team_sections":
             raise DataFormatError(f"Некорректный корневой элемент в XML: ожидали <team_sections>, нашли <{root.tag}>")
         self.team_sections = [Team_Section.from_xml(elem) for elem in root.findall("Team_Section")]
+
+    def show_all(self) -> None:
+        print("=" * 60)
+        print("Боевые секции (JSON):")
+        for section in self.fight_sections:
+            print("  -", section)
+        print("Командные секции (XML):")
+        for section in self.team_sections:
+            print("  -", section)
+        print("=" * 60)
+
+def main() -> None:
+    adm = Administration()
+
+    try:
+        adm.add_fight_section(Fight_Section("Бокс","Петров П.П.", 5000, "middle", 18))
+        adm.add_fight_section(Fight_Section("Дзюдо","Сидоров С.С.", 8000, "hard", 20))
+        adm.add_team_section(Team_Section("Футбол", "Иванов И.И.", 2000, 11, "мяч"))
+        adm.add_team_section(Team_Section("Волейбол", "Кузнецова А.А.", 3500, 6, "мяч"))
+        print("Add")
+    except SportSectionError as exc:
+        print(f"Ошибка при создании секций: {exc}")
+        return
+
+    try:
+        adm.save_fight_sections_json("data_combats.json")
+        adm.save_team_sections_xml("data_teams.xml")
+        print("Create files")
+    except DataFormatError as exc:
+        print(f"Ошибка создания файла: {exc}")
+        return
+    print("-" * 30 + "\nJSON:")
+    for section in adm.fight_sections:
+        print(section)
+    print("-" * 30 + "\nXML:")
+    for section in adm.team_sections:
+        print(section)
+
+if __name__ == "__main__":
+    main()
+
