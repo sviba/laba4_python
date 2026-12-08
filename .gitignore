@@ -1,0 +1,8 @@
+.env
+*.sqlite3
+*.db
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+отчёт по ооп 4.docx
